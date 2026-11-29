@@ -876,13 +876,22 @@ function loadFeedback(){
   var reportsReq=adminKey?
     sbRpc('admin_get_reports',{p_key:adminKey}).then(function(r){return r.ok?r.json():[];}).catch(function(){return [];}):
     Promise.resolve([]);
+  var oldBlocked=getBlocked().filter(function(t){return t.indexOf('-')>=0;});
+  var blockedReq=oldBlocked.length?
+    sbRpc('author_ids',{p_tokens:oldBlocked}).then(function(r){return r.ok?r.json():null;}).then(function(ids){
+      if(!Array.isArray(ids))return;
+      var b=getBlocked().filter(function(t){return t.indexOf('-')<0;}).concat(ids.filter(Boolean));
+      try{localStorage.setItem('roka_blocked_tokens',JSON.stringify(b));}catch(e){}
+    }).catch(function(){}):
+    Promise.resolve();
   Promise.all([
-    fetch(SB_URL+'/rest/v1/rpc/get_feedback',{
+    fetch(SB_URL+'/rest/v1/rpc/get_feedback_v2',{
       method:'POST',
       headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json'},
-      body:'{}'
+      body:JSON.stringify({p_device_token:myToken})
     }).then(function(r){return r.json();}),
-    reportsReq
+    reportsReq,
+    blockedReq
   ])
   .then(function(res){
     var data=res[0];
@@ -904,7 +913,7 @@ function loadFeedback(){
     el.innerHTML=visible.map(function(item){
       var ds=fmtDateTime(item.created_at);
       var cnt=item.comment_count||0;
-      var mine=!!item.device_token&&item.device_token===myToken;
+      var mine=item.is_mine===true;
       fbTokens[item.id]=item.device_token||'';
       var rc=admin?(reportCounts['feedback:'+item.id]||0):0;
       var actionBtns=
@@ -953,7 +962,7 @@ function toggleComments(id,btn){
 
 function renderComment(c,feedbackId,myToken,replies,isReply){
   var ds=fmtDateTime(c.created_at);
-  var mine=!!c.device_token&&c.device_token===myToken;
+  var mine=c.is_mine===true;
   var admin=!!getAdminKey();
   cmTokens[c.id]=c.device_token||'';
   var rc=admin?(reportCounts['comment:'+c.id]||0):0;
@@ -992,10 +1001,10 @@ function loadComments(feedbackId){
   var myToken=getDeviceToken();
   var listEl=document.getElementById('fcl-'+feedbackId);
   listEl.innerHTML='<div class="fdbk-comment-empty">불러오는 중...</div>';
-  fetch(SB_URL+'/rest/v1/rpc/get_comments',{
+  fetch(SB_URL+'/rest/v1/rpc/get_comments_v2',{
     method:'POST',
     headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json'},
-    body:JSON.stringify({p_feedback_id:feedbackId})
+    body:JSON.stringify({p_feedback_id:feedbackId,p_device_token:myToken})
   })
   .then(function(r){return r.json();})
   .then(function(data){
@@ -1125,6 +1134,7 @@ function saveFeedbackEdit(id){
     body:JSON.stringify({p_id:id,p_content:content,p_device_token:getDeviceToken()})
   })
   .then(function(r){if(!r.ok)throw new Error();})
+  .then(function(r){if(r&&r.ok===false)throw new Error();return r;})
   .then(function(){showToast('수정되었습니다');loadFeedback();})
   .catch(function(){ta.disabled=false;showToast('수정 실패. 잠시 후 다시 시도해주세요.');});
 }
@@ -1136,6 +1146,7 @@ function deleteFeedbackItem(id){
     body:JSON.stringify({p_id:id,p_device_token:getDeviceToken()})
   })
   .then(function(r){if(!r.ok)throw new Error();})
+  .then(function(r){if(r&&r.ok===false)throw new Error();return r;})
   .then(function(){showToast('삭제되었습니다');loadFeedback();})
   .catch(function(){showToast('삭제 실패. 잠시 후 다시 시도해주세요.');});
 }
@@ -1165,6 +1176,7 @@ function saveCommentEdit(cid,fid){
     body:JSON.stringify({p_id:cid,p_content:content,p_device_token:getDeviceToken()})
   })
   .then(function(r){if(!r.ok)throw new Error();})
+  .then(function(r){if(r&&r.ok===false)throw new Error();return r;})
   .then(function(){showToast('댓글이 수정되었습니다');loadComments(fid);})
   .catch(function(){ta.disabled=false;showToast('수정 실패. 잠시 후 다시 시도해주세요.');});
 }
@@ -1176,6 +1188,7 @@ function deleteCommentItem(cid,fid){
     body:JSON.stringify({p_id:cid,p_device_token:getDeviceToken()})
   })
   .then(function(r){if(!r.ok)throw new Error();})
+  .then(function(r){if(r&&r.ok===false)throw new Error();return r;})
   .then(function(){showToast('댓글이 삭제되었습니다');loadComments(fid);})
   .catch(function(){showToast('삭제 실패. 잠시 후 다시 시도해주세요.');});
 }
@@ -1294,6 +1307,7 @@ function adminDeleteFeedback(id){
   if(!confirm('[관리자] 이 의견과 달린 댓글을 모두 삭제하시겠습니까?\n삭제 후에는 복구가 불가능합니다.'))return;
   sbRpc('admin_delete_feedback',{p_id:id,p_key:getAdminKey()})
   .then(function(r){if(!r.ok)throw new Error();})
+  .then(function(r){if(r&&r.ok===false)throw new Error();return r;})
   .then(function(){showToast('삭제되었습니다');loadFeedback();})
   .catch(function(){showToast('삭제 실패. 잠시 후 다시 시도해주세요.');});
 }
@@ -1301,6 +1315,7 @@ function adminDeleteComment(cid,fid){
   if(!confirm('[관리자] 이 댓글을 삭제하시겠습니까?\n달린 답글도 함께 삭제됩니다.'))return;
   sbRpc('admin_delete_comment',{p_id:cid,p_key:getAdminKey()})
   .then(function(r){if(!r.ok)throw new Error();})
+  .then(function(r){if(r&&r.ok===false)throw new Error();return r;})
   .then(function(){showToast('댓글이 삭제되었습니다');loadComments(fid);})
   .catch(function(){showToast('삭제 실패. 잠시 후 다시 시도해주세요.');});
 }
@@ -1365,7 +1380,7 @@ if(/KAKAOTALK/i.test(navigator.userAgent)){
 })();
 
 /* ═══ PWA ═══ */
-var APP_VER='v65';
+var APP_VER='v66';
 (function(){
   var stored=localStorage.getItem('app_cache_ver');
   localStorage.setItem('app_cache_ver',APP_VER);
