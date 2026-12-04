@@ -1,4 +1,4 @@
-const CACHE = 'edu-pass-v66';
+const CACHE = 'edu-pass-v67';
 
 self.addEventListener('install', e => {
   e.waitUntil(
