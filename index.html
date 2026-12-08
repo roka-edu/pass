@@ -567,7 +567,7 @@ var EDU=[
     guideHead:'아래 두 과정을 신청해 수강',
     guide:['인권의 이해 · 학습인정 6시간','군인 인권의 이해 · 학습인정 5시간','매월 1~16일, 17일~말일 기수로 나눠 개설']},
   {cat:1,id:'e05',title:'장애인 인식 개선 교육',      site:'나라배움터', url:'https://mnd.nhi.go.kr',     type:'full2',   tag:'1/1 ~ 12/31', tc:'tag-full',  noSch:true},
-  {cat:1,id:'e06',title:'아동학대 예방 교육',         site:'나라배움터', url:'https://mnd.nhi.go.kr',     type:'full',    tag:'1/6 ~ 12/31', tc:'tag-full',  noSch:true,
+  {cat:1,id:'e06',title:'아동학대 예방 교육',         site:'나라배움터', url:'https://mnd.nhi.go.kr',     type:'always',  tag:'상시',         tc:'tag-always', noSch:true,
     guideHead:'3개 과정 중 본인에게 해당하는 1과목만 수강',
     guide:['공통: 아동학대 신고의무자 및 공공부문 종사자 아동학대 예방교육','영유아기관 종사자: 영유아기관 종사자 편','의료기관 종사자: 의료기관 종사자 편','연간 상시 · 1시간 · PC/모바일 수강 가능',"'26.7.1. 이후 수강 시 자동 기록변경 (회원정보 일치)"]},
   {cat:1,id:'e07',title:'민주주의와 헌법수호',        site:'나라배움터', url:'https://mnd.nhi.go.kr',     type:'demo',    tag:'3/30 ~ 6/30', tc:'tag-period', noSch:true},
@@ -1389,7 +1389,7 @@ if(/KAKAOTALK/i.test(navigator.userAgent)){
 })();
 
 /* ═══ PWA ═══ */
-var APP_VER='v70';
+var APP_VER='v71';
 (function(){
   var stored=localStorage.getItem('app_cache_ver');
   localStorage.setItem('app_cache_ver',APP_VER);
