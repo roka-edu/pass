@@ -215,6 +215,8 @@ button{font-family:inherit}
 .btn-part.done{border:1px solid var(--done-bg);background:var(--done-bg);color:var(--done-text)}
 .btn-done{border:1px solid var(--border);color:var(--sub);font-weight:700}
 .btn-done.done{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+/* 다른 과정 수료로 이수 인정된 수강완료 버튼: 완료 칩과 같은 옅은 색 */
+.btn-done.covered{background:var(--done-bg);border-color:var(--done-bg);color:var(--done-text)}
 .btn-part svg,.btn-done svg,.gb-badge svg{stroke:currentColor;flex-shrink:0}
 .btn-sch{
   min-height:40px;background:none;border:none;padding:0 4px;cursor:pointer;
@@ -801,6 +803,8 @@ function renderList(elId,items,covered){
     var isDone=e.parts
       ?e.parts.every(function(p){return done.indexOf(p.id)>=0})
       :done.indexOf(e.id)>=0;
+    /* 직무·안전: 다른 과정 수료로 이수 인정된(직접 체크하지 않은) 카드 */
+    var isCovered=!!covered&&!isDone;
     var partsDone=e.parts?e.parts.filter(function(p){return done.indexOf(p.id)>=0}).length:0;
     var chip=isDone?'<span class="chip chip-done">이수 완료</span>'
       :covered?'<span class="chip chip-done">이수 인정</span>'
@@ -818,18 +822,18 @@ function renderList(elId,items,covered){
           (pd?ICON_CHECK+p.lbl+' 완료':p.lbl)+'</button>';
       }).join('');
     }else{
-      toggles='<button class="btn-done'+(isDone?' done':'')+'" role="checkbox" aria-checked="'+isDone+'" onclick="toggle(\''+e.id+'\')">'+
-        (isDone?ICON_CHECK:'')+'수강완료</button>';
+      toggles='<button class="btn-done'+(isDone?' done':isCovered?' covered':'')+'" role="checkbox" aria-checked="'+isDone+'" onclick="toggle(\''+e.id+'\')">'+
+        (isDone||isCovered?ICON_CHECK:'')+(isCovered?'이수 인정':'수강완료')+'</button>';
     }
     if(isDone){
       var gbOn=e.parts?e.parts.every(function(p){return method[p.id]==='gb';}):method[e.id]==='gb';
       toggles+='<button class="btn-gb'+(gbOn?' done':'')+'" role="checkbox" aria-checked="'+gbOn+'" onclick="toggleGb(\''+e.id+'\')">'+(gbOn?ICON_CHECK+'기변완료':'기록변경')+'</button>';
     }
     var schBtn=e.noSch?'':'<button class="btn-sch" onclick="openSch(\''+st+'\',\''+e.type+'\')">일정 보기</button>';
-    var linkRow=(e.links&&!isDone)?'<div class="card-links">'+e.links.map(function(k){return '<button class="btn-link" onclick="window.open(\''+k.u+'\',\'_blank\')">'+k.l+ICON_RIGHT+'</button>';}).join('')+'</div>':'';
-    var goBtn=(isDone||e.links)?'':'<button class="btn-go" onclick="window.open(\''+e.url+'\',\'_blank\')">수강하기'+ICON_RIGHT+'</button>';
+    var linkRow=(e.links&&!isDone&&!isCovered)?'<div class="card-links">'+e.links.map(function(k){return '<button class="btn-link" onclick="window.open(\''+k.u+'\',\'_blank\')">'+k.l+ICON_RIGHT+'</button>';}).join('')+'</div>':'';
+    var goBtn=(isDone||isCovered||e.links)?'':'<button class="btn-go" onclick="window.open(\''+e.url+'\',\'_blank\')">수강하기'+ICON_RIGHT+'</button>';
 
-    return '<div class="edu-card'+(isDone?' done':'')+'">'+
+    return '<div class="edu-card'+(isDone?' done':isCovered?' covered':'')+'">'+
       '<div class="card-top"><div class="card-title">'+e.title+'</div>'+chip+'</div>'+
       (meta?'<div class="card-meta">'+meta+'</div>':'')+
       (e.schRows?e.schRows.map(function(r){return '<div class="card-sch">'+r+'</div>';}).join(''):'')+
@@ -1383,7 +1387,7 @@ if(/KAKAOTALK/i.test(navigator.userAgent)){
 })();
 
 /* ═══ PWA ═══ */
-var APP_VER='v68';
+var APP_VER='v69';
 (function(){
   var stored=localStorage.getItem('app_cache_ver');
   localStorage.setItem('app_cache_ver',APP_VER);
