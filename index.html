@@ -17,6 +17,13 @@
 <script>
 (function(){var t=null;try{t=localStorage.getItem('roka_theme')}catch(e){}if(t!=='white'&&t!=='dark')t='navy';document.documentElement.setAttribute('data-theme',t);})();
 </script>
+<script>
+/* ═══ 웹 서비스 종료: 2027-01-01 00:00 KST부터 앱 설치 안내 화면만 표시 (첫 페인트 전에 결정) ═══ */
+window.WEB_EOL_AT_2027=Date.UTC(2026,11,31,15,0,0); /* 2027-01-01 00:00 KST */
+window.webEolNow=function(){return (typeof window.__EDU_NOW__==='number')?window.__EDU_NOW__:Date.now();};
+window.isWebEol=function(){return window.webEolNow()>=window.WEB_EOL_AT_2027;};
+if(window.isWebEol())document.documentElement.classList.add('web-eol');
+</script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 /* ═══ 테마 (앱과 동일: 네이비 · 화이트 · 다크) ═══ */
@@ -394,6 +401,49 @@ html[data-theme="dark"]{--gb-todo-bg:#3A3020;--gb-todo-bd:#8A6A2C;--gb-todo-tx:#
   z-index:300;
 }
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* ═══ 웹 서비스 종료 · 앱 설치 안내 (2027-01-01 00:00 KST~) ═══ */
+#webEol{display:none}
+html.web-eol .app{display:none!important}
+html.web-eol{overflow:auto}
+html.web-eol body{height:auto;min-height:100vh;min-height:100dvh;overflow:visible;align-items:stretch;background:var(--bg)}
+html.web-eol #webEol{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:100%;min-height:100vh;min-height:100dvh;
+  padding:calc(28px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px));
+  background:var(--bg);
+}
+.eol-card{
+  width:100%;max-width:400px;background:var(--surface);border:1px solid var(--border);border-radius:24px;
+  box-shadow:var(--sh-card);padding:28px 22px 24px;display:flex;flex-direction:column;align-items:center;text-align:center;
+}
+.eol-icon{width:64px;height:64px;border-radius:18px;background:var(--hero);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+html[data-theme="white"] .eol-icon{background:#0F766E}
+.eol-icon svg{stroke:#fff}
+.eol-brand{font-size:20px;font-weight:900;color:var(--text);letter-spacing:-.4px;line-height:1.2}
+.eol-brand-sub{font-size:13px;font-weight:500;color:var(--muted);margin-top:4px}
+.eol-chip{margin-top:20px;font-size:12px;font-weight:800;color:var(--done-text);background:var(--done-bg);border-radius:999px;padding:5px 12px}
+.eol-title{margin-top:12px;font-size:23px;font-weight:800;color:var(--text);letter-spacing:-.5px;line-height:1.35;word-break:keep-all}
+.eol-body{margin-top:12px;font-size:14px;color:var(--body);line-height:1.65;word-break:keep-all}
+.eol-btns{width:100%;display:flex;flex-direction:column;gap:10px;margin-top:24px}
+.eol-btn{
+  position:relative;width:100%;min-height:60px;display:flex;align-items:center;gap:14px;
+  padding:12px 16px;border-radius:16px;border:1.5px solid var(--border);background:var(--surface);
+  color:var(--text);text-decoration:none;text-align:left;transition:transform .12s,opacity .12s;
+}
+.eol-btn:active{transform:scale(.985);opacity:.85}
+.eol-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.eol-btn svg.eol-logo{width:28px;height:28px;flex-shrink:0}
+.eol-btn-text{display:flex;flex-direction:column;gap:1px;min-width:0}
+.eol-btn-small{font-size:11.5px;font-weight:500;color:var(--muted)}
+.eol-btn-name{font-size:17px;font-weight:800;letter-spacing:-.2px}
+.eol-badge{display:none;margin-left:auto;flex-shrink:0;font-size:11px;font-weight:800;border-radius:999px;padding:4px 9px;white-space:nowrap}
+.eol-btn.rec{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.eol-btn.rec .eol-btn-small{color:var(--on-accent);opacity:.8}
+.eol-btn.rec .eol-badge{display:inline-block;background:var(--on-accent);color:var(--accent)}
+.eol-btn.rec svg.eol-logo{fill:var(--on-accent)}
+.eol-btn:not(.rec) svg.eol-logo{fill:var(--text)}
+.eol-note{margin-top:16px;font-size:12px;color:var(--muted);line-height:1.5;word-break:keep-all}
+.eol-copy{margin-top:18px;font-size:11px;color:var(--muted);text-align:center}
 </style>
 </head>
 <body>
@@ -568,6 +618,43 @@ html[data-theme="dark"]{--gb-todo-bg:#3A3020;--gb-todo-bd:#8A6A2C;--gb-todo-tx:#
   <div class="toast" id="toast"></div>
 
 </div>
+<!-- ══ 웹 서비스 종료 · 앱 설치 안내 (2027-01-01 00:00 KST부터 표시) ══ -->
+<main id="webEol" aria-labelledby="eolTitle">
+  <section class="eol-card">
+    <div class="eol-icon"><svg width="34" height="34" viewBox="0 0 100 100" fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="50" cy="50" r="36" stroke-opacity="0.3"/><circle cx="50" cy="50" r="36" stroke-dasharray="170 227" transform="rotate(-90 50 50)"/><path d="M35 51l10 10 20-21"/></svg></div>
+    <div class="eol-brand">MND EDU-PASS</div>
+    <div class="eol-brand-sub">전군 교육 이수 현황 관리</div>
+    <div class="eol-chip">웹 서비스 종료 · 앱 설치 안내</div>
+    <h1 class="eol-title" id="eolTitle">웹 서비스가 종료되었어요<br>이제 앱으로 이용해 주세요</h1>
+    <p class="eol-body">2026년 12월 31일부로 웹 버전 운영이 종료되었습니다. 아래에서 사용 중인 기기에 맞는 앱을 설치해 이용해 주세요.</p>
+    <div class="eol-btns" id="eolBtns">
+      <a class="eol-btn" id="eolPlay" href="https://play.google.com/store/apps/details?id=kr.rokaedu.pass" target="_blank" rel="noopener"><svg class="eol-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 1.8c-.3.3-.5.8-.5 1.4v17.6c0 .6.2 1.1.5 1.4l.1.1 9.9-9.9v-.2L3.7 1.7l-.1.1z"/><path d="M16.9 15.6l-3.3-3.3v-.2l3.3-3.3.1.1 3.9 2.2c1.1.6 1.1 1.7 0 2.3l-3.9 2.2h-.1z"/><path d="M17 15.5l-3.4-3.4-10 10c.4.4 1 .4 1.7 0L17 15.5z"/><path d="M17 8.5L5.3 1.9c-.7-.4-1.3-.4-1.7 0l10 10L17 8.5z"/></svg><span class="eol-btn-text"><span class="eol-btn-small">Android</span><span class="eol-btn-name">Google Play</span></span><span class="eol-badge">내 기기 추천</span></a>
+      <a class="eol-btn" id="eolAppStore" href="https://apps.apple.com/kr/app/mnd-edu-pass/id6826596597" target="_blank" rel="noopener"><svg class="eol-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.37 12.78c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.78-3.32-1.8-1.41-.14-2.76.83-3.48.83-.72 0-1.82-.81-3-.79-1.54.02-2.96.9-3.76 2.28-1.6 2.78-.41 6.9 1.15 9.16.76 1.1 1.67 2.34 2.86 2.3 1.15-.05 1.58-.74 2.97-.74 1.39 0 1.78.74 3 .72 1.24-.02 2.02-1.12 2.78-2.23.87-1.28 1.23-2.52 1.25-2.58-.03-.01-2.39-.92-2.41-3.69zM14.1 5.9c.63-.77 1.06-1.83.94-2.9-.91.04-2.01.61-2.67 1.37-.59.68-1.1 1.77-.96 2.81 1.01.08 2.05-.51 2.69-1.28z"/></svg><span class="eol-btn-text"><span class="eol-btn-small">iPhone · iPad</span><span class="eol-btn-name">App Store</span></span><span class="eol-badge">내 기기 추천</span></a>
+    </div>
+    <p class="eol-note">앱에서도 기존과 같이 교육 이수 현황을 체크하고 관리할 수 있어요.</p>
+  </section>
+  <div class="eol-copy">© 육군 7군수지원단 소령 박지민</div>
+</main>
+<script>
+/* ═══ 종료 화면: 내 기기에 맞는 스토어를 먼저, 추천 표시 (자동 이동 없음) ═══ */
+(function(){
+  if(!document.documentElement.classList.contains('web-eol'))return;
+  var ua=navigator.userAgent||'';
+  var isAndroid=/Android/i.test(ua);
+  var isIOS=!isAndroid&&(/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1));
+  var pick=isAndroid?document.getElementById('eolPlay'):(isIOS?document.getElementById('eolAppStore'):null);
+  if(pick&&pick.parentNode){pick.classList.add('rec');pick.parentNode.insertBefore(pick,pick.parentNode.firstChild);}
+})();
+/* 종료 전 열어 둔 화면이 2027-01-01 00:00 KST를 넘기면 종료 화면으로 새로고침 */
+(function(){
+  if(document.documentElement.classList.contains('web-eol'))return;
+  if(typeof window.__EDU_NOW__==='number')return;
+  function check(){if(window.isWebEol())location.reload();}
+  var wait=window.WEB_EOL_AT_2027-Date.now();
+  if(wait>0&&wait<2147483647)setTimeout(check,wait+1000);
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check();});
+})();
+</script>
 <script>
 /* ═══ 데이터 ═══ */
 var EDU=[
@@ -726,6 +813,7 @@ function closeResetNotice(){
 }
 document.addEventListener('visibilitychange',function(){
   if(document.visibilityState!=='visible')return;
+  if(window.isWebEol())return;
   if(resetDoneIfNewYear())render();
   updateResetBanner();maybeShowResetNotice();
 });
@@ -1433,7 +1521,7 @@ function goBack(){
 }
 
 /* ═══ 카카오 인앱 브라우저 ═══ */
-if(/KAKAOTALK/i.test(navigator.userAgent)){
+if(!window.isWebEol()&&/KAKAOTALK/i.test(navigator.userAgent)){
   if(/Android/i.test(navigator.userAgent)){
     location.href='intent://'+location.href.replace(/https?:\/\//i,'')+'#Intent;scheme=https;package=com.android.chrome;end';
   }else{alert('우측 상단 메뉴를 눌러 \'Safari로 열기\'를 선택해주세요!')}
@@ -1448,7 +1536,7 @@ if(/KAKAOTALK/i.test(navigator.userAgent)){
 })();
 
 /* ═══ PWA ═══ */
-var APP_VER='v72';
+var APP_VER='v73';
 (function(){
   var stored=localStorage.getItem('app_cache_ver');
   localStorage.setItem('app_cache_ver',APP_VER);
@@ -1461,11 +1549,16 @@ if('serviceWorker' in navigator){
 }
 
 /* ═══ 초기 실행 ═══ */
-applyTheme(currentTheme());
-loadDone();loadMethod();
-recordVisit();
-render();
-updateResetBanner();maybeShowResetNotice();
+if(window.isWebEol()){
+  /* 웹 종료 후에는 기존 앱을 초기화하지 않는다(진도 초기화·접속 집계 등 없음). 저장된 테마만 반영 */
+  applyTheme(currentTheme());
+}else{
+  applyTheme(currentTheme());
+  loadDone();loadMethod();
+  recordVisit();
+  render();
+  updateResetBanner();maybeShowResetNotice();
+}
 </script>
 </body>
 </html>
